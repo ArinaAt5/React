@@ -8,7 +8,7 @@ const reviews: Review[] = [
     'rating': 4,
     'user': {
       'name': 'Isaac',
-      'avatarUrl': 'img/avatar/8.jpg',
+      'avatarUrl': 'img/avatar-angelina.jpg',
       'isPro': true
     }
   },
@@ -19,7 +19,7 @@ const reviews: Review[] = [
     'rating': 5,
     'user': {
       'name': 'Emma',
-      'avatarUrl': 'img/avatar/2.jpg',
+      'avatarUrl': 'img/avatar-max.jpg',
       'isPro': false
     }
   },
@@ -30,7 +30,7 @@ const reviews: Review[] = [
     'rating': 3,
     'user': {
       'name': 'Michael',
-      'avatarUrl': 'img/avatar/3.jpg',
+      'avatarUrl': 'img/avatar.svg',
       'isPro': true
     }
   },
@@ -41,7 +41,7 @@ const reviews: Review[] = [
     'rating': 5,
     'user': {
       'name': 'Sophia',
-      'avatarUrl': 'img/avatar/4.jpg',
+      'avatarUrl': 'img/avatar.svg',
       'isPro': false
     }
   },
@@ -52,7 +52,7 @@ const reviews: Review[] = [
     'rating': 3,
     'user': {
       'name': 'David',
-      'avatarUrl': 'img/avatar/5.jpg',
+      'avatarUrl': 'img/avatar.svg',
       'isPro': false
     }
   }
