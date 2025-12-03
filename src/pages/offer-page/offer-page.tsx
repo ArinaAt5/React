@@ -1,6 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { Logo } from '../../components/logo/logo';
-import { FullOffer } from '../../types/offer';
+import { FullOffer, OffersList as OffersListType } from '../../types/offer';
+import ReviewsList from '../../components/reviews-list/reviews-list';
+import { ReviewForm } from '../../components/review-form/review-form';
+import { reviews } from '../../mocks/reviews';
+import { Map } from '../../components/map/map';
+import { CitiesCardList } from '../../components/cities-card-list/cities-card-list';
 
 type OfferProps = {
   offers: FullOffer[];
@@ -24,6 +29,32 @@ function OfferPage({ offers }: OfferProps): React.JSX.Element {
   const nearOffers = offers.filter((offer) => 
     offer.city.name === currentOffer.city.name && offer.id !== currentOffer.id
   ).slice(0, 3);
+
+  const mapOffers = [currentOffer, ...nearOffers];
+
+  const cityLocation = {
+    name: currentOffer.city.name,
+    location: currentOffer.city.location
+  };
+
+  const mapPoints = mapOffers.map(offer => ({
+    id: offer.id,
+    latitude: offer.location.latitude,
+    longitude: offer.location.longitude
+  }));
+
+  const nearOffersList: OffersListType[] = nearOffers.map(offer => ({
+    id: offer.id,
+    title: offer.title,
+    type: offer.type,
+    price: offer.price,
+    city: offer.city,
+    location: offer.location,
+    isFavorite: offer.isFavorite,
+    isPremium: offer.isPremium,
+    rating: offer.rating,
+    previewImage: offer.images[0]
+  }));
 
   return (
     <div className="page page--gray page--offer">
@@ -137,126 +168,26 @@ function OfferPage({ offers }: OfferProps): React.JSX.Element {
                     </p>
                   </div>
                 </div>
+                
                 <section className="offer__reviews reviews">
-                  <h2 className="reviews__title">Reviews &middot; <span className="reviews__amount">1</span></h2>
-                  <ul className="reviews__list">
-                    <li className="reviews__item">
-                      <div className="reviews__user user">
-                        <div className="reviews__avatar-wrapper user__avatar-wrapper">
-                          <img className="reviews__avatar user__avatar" src="img/avatar-max.jpg" width="54" height="54" alt="Reviews avatar" />
-                        </div>
-                        <span className="reviews__user-name">
-                          Max
-                        </span>
-                      </div>
-                      <div className="reviews__info">
-                        <div className="reviews__rating rating">
-                          <div className="reviews__stars rating__stars">
-                            <span style={{ width: '80%' }}></span>
-                            <span className="visually-hidden">Rating</span>
-                          </div>
-                        </div>
-                        <p className="reviews__text">
-                          A quiet cozy and picturesque that hides behind a a river by the unique lightness of Amsterdam. The building is green and from 18th century.
-                        </p>
-                        <time className="reviews__time" dateTime="2019-04-24">April 2019</time>
-                      </div>
-                    </li>
-                  </ul>
-                  <form className="reviews__form form" action="#" method="post">
-                    <label className="reviews__label form__label" htmlFor="review">Your review</label>
-                    <div className="reviews__rating-form form__rating">
-                      <input className="form__rating-input visually-hidden" name="rating" value="5" id="5-stars" type="radio" />
-                      <label htmlFor="5-stars" className="reviews__rating-label form__rating-label" title="perfect">
-                        <svg className="form__star-image" width="37" height="33">
-                          <use xlinkHref="#icon-star"></use>
-                        </svg>
-                      </label>
-
-                      <input className="form__rating-input visually-hidden" name="rating" value="4" id="4-stars" type="radio" />
-                      <label htmlFor="4-stars" className="reviews__rating-label form__rating-label" title="good">
-                        <svg className="form__star-image" width="37" height="33">
-                          <use xlinkHref="#icon-star"></use>
-                        </svg>
-                      </label>
-
-                      <input className="form__rating-input visually-hidden" name="rating" value="3" id="3-stars" type="radio" />
-                      <label htmlFor="3-stars" className="reviews__rating-label form__rating-label" title="not bad">
-                        <svg className="form__star-image" width="37" height="33">
-                          <use xlinkHref="#icon-star"></use>
-                        </svg>
-                      </label>
-
-                      <input className="form__rating-input visually-hidden" name="rating" value="2" id="2-stars" type="radio" />
-                      <label htmlFor="2-stars" className="reviews__rating-label form__rating-label" title="badly">
-                        <svg className="form__star-image" width="37" height="33">
-                          <use xlinkHref="#icon-star"></use>
-                        </svg>
-                      </label>
-
-                      <input className="form__rating-input visually-hidden" name="rating" value="1" id="1-star" type="radio" />
-                      <label htmlFor="1-star" className="reviews__rating-label form__rating-label" title="terribly">
-                        <svg className="form__star-image" width="37" height="33">
-                          <use xlinkHref="#icon-star"></use>
-                        </svg>
-                      </label>
-                    </div>
-                    <textarea className="reviews__textarea form__textarea" id="review" name="review" placeholder="Tell how was your stay, what you like and what can be improved"></textarea>
-                    <div className="reviews__button-wrapper">
-                      <p className="reviews__help">
-                        To submit review please make sure to set <span className="reviews__star">rating</span> and describe your stay with at least <b className="reviews__text-amount">50 characters</b>.
-                      </p>
-                      <button className="reviews__submit form__submit button" type="submit" disabled>Submit</button>
-                    </div>
-                  </form>
+                  <ReviewsList reviews={reviews} />
+                  <ReviewForm />
                 </section>
+                
               </div>
             </div>
-            <section className="offer__map map"></section>
+            <section className="offer__map map">
+              <Map 
+                city={cityLocation} 
+                points={mapPoints} 
+                selectedPointId={currentOffer.id} 
+              />
+            </section>
           </section>
           <div className="container">
             <section className="near-places places">
               <h2 className="near-places__title">Other places in the neighbourhood</h2>
-              <div className="near-places__list places__list">
-                {nearOffers.map((offer) => (
-                  <article key={offer.id} className="near-places__card place-card">
-                    {offer.isPremium && (
-                      <div className="place-card__mark">
-                        <span>Premium</span>
-                      </div>
-                    )}
-                    <div className="near-places__image-wrapper place-card__image-wrapper">
-                      <Link to={`/offer/${offer.id}`}>
-                        <img className="place-card__image" src={offer.images[0]} width="260" height="200" alt="Place image" />
-                      </Link>
-                    </div>
-                    <div className="place-card__info">
-                      <div className="place-card__price-wrapper">
-                        <div className="place-card__price">
-                          <b className="place-card__price-value">&euro;{offer.price}</b>
-                          <span className="place-card__price-text">&#47;&nbsp;night</span>
-                        </div>
-                        <button className={`place-card__bookmark-button ${offer.isFavorite ? 'place-card__bookmark-button--active' : ''} button`} type="button">
-                          <svg className="place-card__bookmark-icon" width="18" height="19">
-                            <use xlinkHref="#icon-bookmark"></use>
-                          </svg>
-                          <span className="visually-hidden">To bookmarks</span>
-                        </button>
-                      </div>
-                      <div className="place-card__rating rating">
-                        <div className="place-card__stars rating__stars">
-                          <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
-                          <span className="visually-hidden">Rating</span>
-                        </div>
-                      </div>
-                      <h2 className="place-card__name">
-                        <Link to={`/offer/${offer.id}`}>{offer.title}</Link>
-                      </h2>
-                      <p className="place-card__type">{offer.type}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
+              <CitiesCardList offersList={nearOffersList} />
             </section>
           </div>
         </main>

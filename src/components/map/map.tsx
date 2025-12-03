@@ -2,6 +2,18 @@ import { useEffect, useRef } from 'react';
 import leaflet from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
+const defaultIcon = leaflet.icon({
+  iconUrl: 'img/pin.svg',
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39]
+});
+
+const activeIcon = leaflet.icon({
+  iconUrl: 'img/pin-active.svg',
+  iconSize: [27, 39],
+  iconAnchor: [13.5, 39]
+});
+
 type MapProps = {
   city: {
     name: string;
@@ -22,6 +34,7 @@ type MapProps = {
 function Map({ city, points, selectedPointId }: MapProps): React.JSX.Element {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<leaflet.Map | null>(null);
+  const markersRef = useRef<leaflet.Marker[]>([]);
 
   useEffect(() => {
     if (mapRef.current && !mapInstanceRef.current) {
@@ -31,7 +44,6 @@ function Map({ city, points, selectedPointId }: MapProps): React.JSX.Element {
         zoom: city.location.zoom,
       });
 
-      // Добавление слоя с картой
       leaflet
         .tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png')
         .addTo(mapInstanceRef.current);
@@ -41,21 +53,21 @@ function Map({ city, points, selectedPointId }: MapProps): React.JSX.Element {
   useEffect(() => {
     if (!mapInstanceRef.current) return;
 
-    // Удаляем все маркеры
-    mapInstanceRef.current.eachLayer((layer) => {
-      if (layer instanceof leaflet.Marker) {
-        mapInstanceRef.current?.removeLayer(layer);
-      }
-    });
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
 
-    // Добавляем новые маркеры
     points.forEach((point) => {
-      leaflet
-        .marker([point.latitude, point.longitude])
+      const marker = leaflet
+        .marker(
+          [point.latitude, point.longitude],
+          { icon: point.id === selectedPointId ? activeIcon : defaultIcon }
+        )
         .addTo(mapInstanceRef.current!);
+      
+      markersRef.current.push(marker);
     });
 
-  }, [points]);
+  }, [points, selectedPointId]);
 
   return <div ref={mapRef} className="map" style={{ height: '100%' }} />;
 }
