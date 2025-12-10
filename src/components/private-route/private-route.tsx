@@ -14,7 +14,7 @@ function PrivateRoute(props: PropsWithChildren<PrivateRouteProps>) {
     return (
         authorizationStatus === AuthorizationStatus.Auth
         ? children
-        : <Navigate to ={ AppRoute.LoginPage } />
+        : <Navigate to ={ AppRoute.Login } />
     );
 }
 

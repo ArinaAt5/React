@@ -1,50 +1,34 @@
-import React from 'react';
-import MainPage from '../../pages/main-pages/main-pages';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import FavoritesPage from '../../pages/favorites-page/favorites-page';
-import LoginPage from '../../pages/login-page/login-page';
+import MainPage from '../../pages/main-pages/main-pages';
+import Login from '../../pages/login-page/login-page';
+import Favorites from '../../pages/favorites-page/favorites-page';
 import OfferPage from '../../pages/offer-page/offer-page';
-import NotFoundPage from '../../pages/not-found-page/not-found-page';
-import { AppRoute } from '../../const';
-import { AuthorizationStatus } from '../../const'
-import { PrivateRoute } from '../../components/private-route/private-route'
-import { FullOffer, OffersList } from '../../types/offer';
-import { offersList } from '../../mocks/offers-list';
+import PageNotFound from '../../pages/not-found-page/not-found-page';
+import { PrivateRoute } from '../private-route/private-route';
+import { AuthorizationStatus, AppRoute } from '../../const';
+import { FullOffer } from '../../types/offer';
 
-type AppMainPageProps = {
-  rentalOffersCount: number;
+type AppProps = {
   offers: FullOffer[];
-  offersList: OffersList[];
 };
 
-function App({ rentalOffersCount, offers }: AppMainPageProps): React.JSX.Element {
+function App({ offers }: AppProps):React.JSX.Element{
   return (
     <BrowserRouter>
       <Routes>
-        <Route 
-          path={AppRoute.Main} 
-          element={<MainPage rentalOffersCount={rentalOffersCount}offersList={offersList} />} 
-        />
+        <Route path={AppRoute.Main} element={<MainPage />} />
+        <Route path={AppRoute.Login} element={<Login />} />
         <Route
-            path={ AppRoute.FavoritesPage }
-            element={ 
-            <PrivateRoute authorizationStatus={AuthorizationStatus.NoAuth}>
-              <FavoritesPage offersList={offersList} />
-              </PrivateRoute>
-              }
-          />
-        <Route 
-          path={AppRoute.LoginPage}
-          element={<LoginPage />} 
+          path={AppRoute.Favorites}
+          element={
+            <PrivateRoute authorizationStatus={AuthorizationStatus.Auth}>
+              <Favorites />
+            </PrivateRoute>
+          }
         />
-        <Route 
-          path={AppRoute.OfferPage}
-          element={<OfferPage offers={offers}/>} 
-        />
-        <Route 
-          path="*" 
-          element={<NotFoundPage />} 
-        />
+        {/* ИСПРАВЬТЕ ЭТУ СТРОКУ: */}
+        <Route path={AppRoute.Offer} element={<OfferPage offers={offers} />} /> {/* ← УБРАТЬ /:id */}
+        <Route path="*" element={<PageNotFound />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,60 +1,43 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { FullOffer } from '../../types/offer';
+import PageNotFound from '../not-found-page/not-found-page';
 import { Logo } from '../../components/logo/logo';
-import { FullOffer, OffersList as OffersListType } from '../../types/offer';
-import ReviewsList from '../../components/reviews-list/reviews-list';
 import { ReviewForm } from '../../components/review-form/review-form';
+import { ReviewsList } from '../../components/reviews-list/reviews-list';
 import { reviews } from '../../mocks/reviews';
 import { Map } from '../../components/map/map';
-import { CitiesCardList } from '../../components/cities-card-list/cities-card-list';
+import { NearbyPlacesList } from '../../components/nearbly-places-list/nearbly-places-list';
+import { AppRoute } from '../../const';
+
+type ReviewData = {
+  comment: string;
+  rating: number;
+};
 
 type OfferProps = {
   offers: FullOffer[];
 };
 
 function OfferPage({ offers }: OfferProps): React.JSX.Element {
-  const { id } = useParams();
-  const currentOffer = offers.find((offer) => offer.id === id);
-  
-  if (!currentOffer) {
-    return (
-      <div className="page page--gray page--main">
-        <main className="page__main container">
-          <h1>Предложение не найдено</h1>
-          <Link to="/">Вернуться на главную</Link>
-        </main>
-      </div>
-    );
-  }
+  const params = useParams();
+  const offer = offers.find((item) => item.id === params.id);
 
-  const nearOffers = offers.filter((offer) => 
-    offer.city.name === currentOffer.city.name && offer.id !== currentOffer.id
-  ).slice(0, 3);
 
-  const mapOffers = [currentOffer, ...nearOffers];
-
-  const cityLocation = {
-    name: currentOffer.city.name,
-    location: currentOffer.city.location
+  const handleReviewSubmit = (data: ReviewData) => {
+    console.log('Отзыв отправлен:', data);
+    // Здесь будет логика отправки отзыва
   };
 
-  const mapPoints = mapOffers.map(offer => ({
-    id: offer.id,
-    latitude: offer.location.latitude,
-    longitude: offer.location.longitude
-  }));
+  if (!offer) {
+    return <PageNotFound />;
+  }
 
-  const nearOffersList: OffersListType[] = nearOffers.map(offer => ({
-    id: offer.id,
-    title: offer.title,
-    type: offer.type,
-    price: offer.price,
-    city: offer.city,
-    location: offer.location,
-    isFavorite: offer.isFavorite,
-    isPremium: offer.isPremium,
-    rating: offer.rating,
-    previewImage: offer.images[0]
-  }));
+  const nearbyOffers = offers
+    .filter((item) => item.id !== offer.id && item.city.name === offer.city.name)
+    .slice(0, 3);
+
+  const pointsForMap = [...nearbyOffers, offer];
 
   return (
     <div className="page page--gray page--offer">
@@ -68,17 +51,21 @@ function OfferPage({ offers }: OfferProps): React.JSX.Element {
               <nav className="header__nav">
                 <ul className="header__nav-list">
                   <li className="header__nav-item user">
-                    <Link className="header__nav-link header__nav-link--profile" to="/favorites">
-                      <div className="header__avatar-wrapper user__avatar-wrapper">
-                      </div>
-                      <span className="header__user-name user__name">Myemail@gmail.com</span>
-                      <span className="header__favorite-count">3</span>
+                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                    <span className="header__user-name user__name">
+                      Myemail@gmail.com
+                    </span>
+                    <Link
+                      to={AppRoute.Favorites}
+                      className="header__nav-link header__nav-link--profile"
+                    >
+                      <span className="header__favorite-count">2</span>
                     </Link>
                   </li>
                   <li className="header__nav-item">
-                    <Link className="header__nav-link" to="/login">
+                    <a className="header__nav-link" href="#">
                       <span className="header__signout">Sign out</span>
-                    </Link>
+                    </a>
                   </li>
                 </ul>
               </nav>
@@ -88,108 +75,123 @@ function OfferPage({ offers }: OfferProps): React.JSX.Element {
 
         <main className="page__main page__main--offer">
           <section className="offer">
+            {offer.isPremium && (
+              <div className="offer__mark">
+                <span>Premium</span>
+              </div>
+            )}
+
             <div className="offer__gallery-container container">
               <div className="offer__gallery">
-                {currentOffer.images.map((image) => (
-                  <div key={image} className="offer__image-wrapper">
-                    <img className="offer__image" src={image} alt="Photo studio" />
+                {offer.images.map((item) => (
+                  <div key={item} className="offer__image-wrapper">
+                    <img
+                      className="offer__image"
+                      src={item}
+                      alt={offer.title}
+                    />
                   </div>
                 ))}
               </div>
             </div>
+
             <div className="offer__container container">
               <div className="offer__wrapper">
-                {currentOffer.isPremium ? (
-                  <div className="offer__mark">
-                    <span>Premium</span>
-                  </div>
-                ) : null}
                 <div className="offer__name-wrapper">
-                  <h1 className="offer__name">
-                    {currentOffer.title}
-                  </h1>
-                  <button className="offer__bookmark-button button" type="button">
-                    <svg className="offer__bookmark-icon" width="31" height="33">
-                      <use xlinkHref="#icon-bookmark"></use>
-                    </svg>
-                    <span className="visually-hidden">To bookmarks</span>
-                  </button>
+                  <h1 className="offer__name">{offer.title}</h1>
                 </div>
+
                 <div className="offer__rating rating">
                   <div className="offer__stars rating__stars">
-                    <span style={{ width: `${Math.round(currentOffer.rating) * 20}%` }}></span>
+                    <span style={{ width: `${offer.rating * 20}%` }}></span>
                     <span className="visually-hidden">Rating</span>
                   </div>
-                  <span className="offer__rating-value rating__value">{currentOffer.rating}</span>
+                  <span className="offer__rating-value rating__value">
+                    {offer.rating}
+                  </span>
                 </div>
+
                 <ul className="offer__features">
                   <li className="offer__feature offer__feature--entire">
-                    {currentOffer.type}
+                    {offer.type}
                   </li>
                   <li className="offer__feature offer__feature--bedrooms">
-                    {currentOffer.bedrooms} Bedrooms
+                    {offer.bedrooms} Bedrooms
                   </li>
                   <li className="offer__feature offer__feature--adults">
-                    Max {currentOffer.maxAdults} adults
+                    Max {offer.maxAdults} adults
                   </li>
                 </ul>
+
                 <div className="offer__price">
-                  <b className="offer__price-value">&euro;{currentOffer.price}</b>
-                  <span className="offer__price-text">&nbsp;night</span>
+                  <b className="offer__price-value">&euro;{offer.price}</b>
+                  <span className="offer__price-text">&#47;&nbsp;night</span>
                 </div>
+
                 <div className="offer__inside">
-                  <h2 className="offer__inside-title">What&apos;s inside</h2>
+                  <h2 className="offer__inside-title">What's inside</h2>
                   <ul className="offer__inside-list">
-                    {currentOffer.goods.map((good) => (
+                    {offer.goods.map((good) => (
                       <li key={good} className="offer__inside-item">
                         {good}
                       </li>
                     ))}
                   </ul>
                 </div>
+
                 <div className="offer__host">
                   <h2 className="offer__host-title">Meet the host</h2>
                   <div className="offer__host-user user">
-                    <div className={`offer__avatar-wrapper ${currentOffer.host.isPro ? 'offer__avatar-wrapper--pro' : ''} user__avatar-wrapper`}>
-                      <img className="offer__avatar user__avatar" src={currentOffer.host.avatarUrl} width="74" height="74" alt="Host avatar" />
+                    <div className="offer__avatar-wrapper user__avatar-wrapper">
+                      <img
+                        className="offer__avatar user__avatar"
+                        src={offer.host.avatarUrl}
+                        width="74"
+                        height="74"
+                        alt="Host avatar"
+                      />
                     </div>
-                    <span className="offer__user-name">
-                      {currentOffer.host.name}
-                    </span>
-                    {currentOffer.host.isPro && (
-                      <span className="offer__user-status">
-                        Pro
-                      </span>
+                    <span className="offer__user-name">{offer.host.name}</span>
+                    {offer.host.isPro && (
+                      <span className="offer__user-status">Pro</span>
                     )}
                   </div>
                   <div className="offer__description">
-                    <p className="offer__text">
-                      {currentOffer.description}
-                    </p>
+                    <p className="offer__text">{offer.description}</p>
                   </div>
                 </div>
-                
-                <section className="offer__reviews reviews">
-                  <ReviewsList reviews={reviews} />
-                  <ReviewForm />
-                </section>
-                
               </div>
             </div>
-            <section className="offer__map map">
-              <Map 
-                city={cityLocation} 
-                points={mapPoints} 
-                selectedPointId={currentOffer.id} 
+
+            <section className="offer__map map-container">
+              <Map
+                className="offer__map"
+                city={offer.city}
+                points={pointsForMap}
+                selectedPoint={offer}
               />
             </section>
-          </section>
-          <div className="container">
-            <section className="near-places places">
-              <h2 className="near-places__title">Other places in the neighbourhood</h2>
-              <CitiesCardList offersList={nearOffersList} />
+
+            <section className="offer__reviews reviews">
+              <ReviewsList reviews={reviews} />
+              <ReviewForm onSubmit={handleReviewSubmit} />
             </section>
-          </div>
+          </section>
+
+          <section className="near-places places">
+            <div className="near-places__container container">
+              <h2 className="near-places__title">
+                Other places in the neighbourhood
+              </h2>
+              {nearbyOffers.length > 0 ? (
+                <NearbyPlacesList offers={nearbyOffers} />
+              ) : (
+                <p className="near-places__empty">
+                  No other places in this area
+                </p>
+              )}
+            </div>
+          </section>
         </main>
       </div>
     </div>
