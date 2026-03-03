@@ -1,8 +1,7 @@
-// src/const.ts
 const Setting = {
   rentOffersCount: 4,
 } as const;
-
+const TIMEOUT_SHOW_ERROR = 2000;
 const AppRoute = {
   Main: '/',
   Login: '/login',
@@ -10,13 +9,19 @@ const AppRoute = {
   Offer: '/offer/:id',
 } as const;
 
+const APIRoute = {
+    Offers: '/offers',
+    Login: '/login',
+    Logout: '/logout'
+};
+
 const AuthorizationStatus = {
   Auth: 'AUTH',
   NoAuth: 'NO_AUTH',
   Unknown: 'UNKNOWN',
 } as const;
 
-// ДОБАВЬТЕ ЭТИ КОНСТАНТЫ ДЛЯ ЛР-5:
+
 const CITIES_LOCATION = [
   {
     name: 'Paris',
@@ -80,5 +85,8 @@ export {
   Setting, 
   AuthorizationStatus, 
   CITIES_LOCATION, 
-  SortOffersType 
+  APIRoute,
+  SortOffersType,
+  TIMEOUT_SHOW_ERROR
 };
+export const BASE_URL = 'http://localhost:5000';

@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { FullOffer } from '../../types/offer';
+import { Review } from '../../types/review';
 import PageNotFound from '../page-not-found/page-not-found';
 import { Logo } from '../../components/logo/logo';
 import { ReviewForm } from '../../components/review-form/review-form';
@@ -17,6 +19,29 @@ type OfferProps = {
 function OfferPage({ offers }: OfferProps): JSX.Element {
   const params = useParams();
   const offer = offers.find((item) => item.id === params.id);
+  
+  const [currentReviews, setCurrentReviews] = useState(reviews);
+  
+  const handleAddReview = (newReviewData: { comment: string; rating: number }) => {
+    console.log('=== ADDING NEW REVIEW ===');
+    console.log('New review data:', newReviewData);
+    
+    const newReview: Review = {
+      id: Date.now().toString(),
+      comment: newReviewData.comment,
+      rating: newReviewData.rating,
+      date: new Date().toISOString(),
+      user: {
+        name: 'Myemail@gmail.com',
+        avatarUrl: '/img/avatar.svg',
+        isPro: false,
+      },
+    };
+    
+    console.log('Created review:', newReview);
+    
+    setCurrentReviews([newReview, ...currentReviews]);
+  };
 
   if (!offer) {
     return <PageNotFound />;
@@ -179,8 +204,8 @@ function OfferPage({ offers }: OfferProps): JSX.Element {
 
             {/* ОТЗЫВЫ */}
             <section className="offer__reviews reviews">
-              <ReviewsList reviews={reviews} />
-              <ReviewForm />
+              <ReviewsList reviews={currentReviews} />
+              <ReviewForm onAddReview={handleAddReview} />
             </section>
           </section>
 
