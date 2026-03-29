@@ -1,7 +1,9 @@
 const Setting = {
   rentOffersCount: 4,
 } as const;
+
 const TIMEOUT_SHOW_ERROR = 2000;
+
 const AppRoute = {
   Main: '/',
   Login: '/login',
@@ -12,8 +14,9 @@ const AppRoute = {
 const APIRoute = {
     Offers: '/offers',
     Login: '/login',
-    Logout: '/logout'
-};
+    Logout: '/logout',
+    Comments: '/comments',
+} as const;
 
 const AuthorizationStatus = {
   Auth: 'AUTH',

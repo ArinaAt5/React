@@ -1,6 +1,8 @@
 import { useState, FormEvent, Fragment } from 'react';
+import { useAppDispatch, useAppSelector } from '../../hooks';
+import { postCommentAction } from '../../store/api-action';
+import { getIsCommentSending } from '../../store/selectors';
 
-// ВРЕМЕННО: SVG спрайт для иконок
 const SvgSprite = () => (
   <svg xmlns="http://www.w3.org/2000/svg" style={{ display: 'none' }}>
     <symbol id="icon-star" viewBox="0 0 13 12">
@@ -14,61 +16,46 @@ const SvgSprite = () => (
 );
 
 type ReviewFormProps = {
-  onAddReview: (reviewData: { comment: string; rating: number }) => void;
+  offerId: string;
 };
 
-function ReviewForm({ onAddReview }: ReviewFormProps): JSX.Element {
+function ReviewForm({ offerId }: ReviewFormProps): JSX.Element {
   const [comment, setComment] = useState('');
   const [rating, setRating] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const isSending = useAppSelector(getIsCommentSending);
+  const dispatch = useAppDispatch();
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
-    
-    console.log('=== SUBMITTING FORM ===');
-    console.log('Comment:', comment);
-    console.log('Rating:', rating);
-    
-    if (comment.length < 50 || rating === 0) {
-      console.log('Validation failed!');
+    setError(null);
+
+    if (comment.length < 5 || comment.length > 1024 || rating === 0) {
+      setError('Comment must be between 5 and 1024 characters and rating must be set.');
       return;
     }
 
-    // Вызываем функцию родителя
-    onAddReview({
-      comment,
-      rating,
-    });
-    
-    // Сбрасываем форму
-    setComment('');
-    setRating(0);
-    
-    console.log('Form cleared!');
-  };
-
-  const handleRatingChange = (value: number) => {
-    console.log('Rating changed to:', value);
-    setRating(value);
-  };
-
-  const handleCommentChange = (evt: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setComment(evt.target.value);
+    dispatch(postCommentAction({ offerId, comment: { comment, rating } }))
+      .unwrap()
+      .then(() => {
+        setComment('');
+        setRating(0);
+        setError(null);
+      })
+      .catch((err) => {
+        setError(err || 'Failed to post comment. Please try again.');
+      });
   };
 
   return (
     <>
       <SvgSprite />
-      
-      <form 
-        className="reviews__form form" 
-        action="#" 
-        method="post"
-        onSubmit={handleSubmit}
-      >
+      <form className="reviews__form form" onSubmit={handleSubmit}>
+        {error && <div className="reviews__error">{error}</div>}
         <label className="reviews__label form__label" htmlFor="review">
           Your review
         </label>
-        
+
         <div className="reviews__rating-form form__rating">
           {[5, 4, 3, 2, 1].map((value) => (
             <Fragment key={value}>
@@ -79,7 +66,8 @@ function ReviewForm({ onAddReview }: ReviewFormProps): JSX.Element {
                 id={`${value}-stars`}
                 type="radio"
                 checked={rating === value}
-                onChange={() => handleRatingChange(value)}
+                onChange={() => setRating(value)}
+                disabled={isSending}
               />
               <label
                 htmlFor={`${value}-stars`}
@@ -93,35 +81,36 @@ function ReviewForm({ onAddReview }: ReviewFormProps): JSX.Element {
                 }
               >
                 <svg className="form__star-image" width="37" height="33">
-                  <use xlinkHref="#icon-star"></use>
+                  <use xlinkHref="#icon-star" />
                 </svg>
               </label>
             </Fragment>
           ))}
         </div>
-        
+
         <textarea
           className="reviews__textarea form__textarea"
           id="review"
           name="review"
           placeholder="Tell how was your stay, what you like and what can be improved"
           value={comment}
-          onChange={handleCommentChange}
-          minLength={50}
-          maxLength={300}
+          onChange={(e) => setComment(e.target.value)}
+          disabled={isSending}
+          minLength={5}
+          maxLength={1024}
         />
-        
+
         <div className="reviews__button-wrapper">
           <p className="reviews__help">
             To submit review please make sure to set{' '}
             <span className="reviews__star">rating</span> and describe your stay with at least{' '}
-            <b className="reviews__text-amount">50 characters</b>.
+            <b className="reviews__text-amount">5 characters</b>.
           </p>
-          
+
           <button
             className="reviews__submit form__submit button"
             type="submit"
-            disabled={comment.length < 50 || rating === 0}
+            disabled={comment.length < 5 || comment.length > 1024 || rating === 0 || isSending}
           >
             Submit
           </button>

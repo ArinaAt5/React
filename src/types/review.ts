@@ -1,14 +1,16 @@
-// src/types/review.ts
-export type User = {
-  name: string;
-  avatarUrl: string;
-  isPro: boolean;
-};
-
 export type Review = {
   id: string;
+  comment: string;
   date: string;
-  user: User;
+  rating: number;
+  user: {
+    name: string;
+    avatarUrl: string;
+    isPro: boolean;
+  };
+};
+
+export type NewReview = {
   comment: string;
   rating: number;
 };

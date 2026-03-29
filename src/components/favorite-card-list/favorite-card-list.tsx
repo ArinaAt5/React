@@ -1,50 +1,44 @@
-// src/components/favorite-card-list/favorite-card-list.tsx
+import { FullOffer } from '../../types/offer';
 import { FavoriteCard } from '../favorite-card/favorite-card';
-import { OffersList } from '../../types/offer';
 
 type FavoriteCardListProps = {
-  offersList: OffersList[];
+  offers: FullOffer[]; // переименовано с offersList на offers
 };
 
-function FavoriteCardList({ offersList }: FavoriteCardListProps): JSX.Element {
-  // Группировка по городам (если нужно по макету)
-  const groupedByCity: Record<string, OffersList[]> = {};
-  
-  offersList.forEach((offer) => {
-    if (!groupedByCity[offer.city.name]) {
-      groupedByCity[offer.city.name] = [];
-    }
-    groupedByCity[offer.city.name].push(offer);
-  });
+function FavoriteCardList({ offers }: FavoriteCardListProps): JSX.Element {
+  // Получаем уникальные названия городов
+  const cities = Array.from(new Set(offers.map((offer) => offer.city.name)));
 
   return (
-    <>
-      {Object.entries(groupedByCity).map(([cityName, cityOffers]) => (
-        <li key={cityName} className="favorites__locations-items">
+    <ul className="favorites__list">
+      {cities.map((city) => (
+        <li key={city} className="favorites__locations-items">
           <div className="favorites__locations locations locations--current">
             <div className="locations__item">
               <a className="locations__item-link" href="#">
-                <span>{cityName}</span>
+                <span>{city}</span>
               </a>
             </div>
           </div>
           <div className="favorites__places">
-            {cityOffers.map((offer) => (
-              <FavoriteCard
-                key={offer.id}
-                id={offer.id}
-                title={offer.title}
-                type={offer.type}
-                price={offer.price}
-                previewImage={offer.previewImage}
-                isPremium={offer.isPremium}
-                rating={offer.rating}
-              />
-            ))}
+            {offers
+              .filter((offer) => offer.city.name === city)
+              .map((offer) => (
+                <FavoriteCard
+                  key={offer.id}
+                  id={offer.id}
+                  title={offer.title}
+                  type={offer.type}
+                  price={offer.price}
+                  previewImage={offer.previewImage}
+                  rating={offer.rating}
+                  isPremium={offer.isPremium}
+                />
+              ))}
           </div>
         </li>
       ))}
-    </>
+    </ul>
   );
 }
 

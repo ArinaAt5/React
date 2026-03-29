@@ -12,7 +12,6 @@ import { AuthorizationStatus, AppRoute } from '../../const';
 function App(): JSX.Element {
   const authorizationStatus = useAppSelector((state) => state.authorizationStatus);
   const isOffersDataLoading = useAppSelector((state) => state.isOffersDataLoading);
-  const offers = useAppSelector((state) => state.offers); // ПОЛУЧАЕМ offers
 
   if (authorizationStatus === AuthorizationStatus.Unknown || isOffersDataLoading) {
     return <LoadingScreen />;
@@ -31,8 +30,8 @@ function App(): JSX.Element {
             </PrivateRoute>
           }
         />
-        {/* ПЕРЕДАЕМ offers В OfferPage */}
-        <Route path={AppRoute.Offer} element={<OfferPage offers={offers} />} />
+        {/* Больше не передаём offers */}
+        <Route path={AppRoute.Offer} element={<OfferPage />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </BrowserRouter>

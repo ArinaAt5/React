@@ -22,22 +22,19 @@ export const createAPI = (): AxiosInstance => {
         baseURL: BACKEND_URL,
         timeout: REQUEST_TIMEOUT,
     });
+    
+api.interceptors.request.use(
+  (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
+    const token = getToken();
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-    api.interceptors.request.use(
-        (config: InternalAxiosRequestConfig): InternalAxiosRequestConfig => {
-            const token = getToken();
-
-            if (token) {
-                config.headers = config.headers || {};
-                config.headers['x-token'] = token;
-            }
-
-            return config;
-        },
-        (error) => {
-            return Promise.reject(error);
-        }
-    );
     api.interceptors.response.use(
         (response) => response,
         (error: AxiosError<DetailMessageType>) => {

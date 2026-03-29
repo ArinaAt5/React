@@ -1,4 +1,3 @@
-// src/components/review-item/review-item.tsx
 import { Review } from '../../types/review';
 
 type ReviewItemProps = {
